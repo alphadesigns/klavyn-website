@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import { AppShot } from "@/components/AppShot";
 import { REDUCED_MOTION, VISIBLE_SHARE } from "@/components/ShotClip";
 import { heroShots, tourPhones } from "@/content/screenshots";
@@ -32,8 +32,8 @@ function setReducedMotion(value: boolean) {
   for (const listener of motionListeners) listener();
 }
 
-let play: ReturnType<typeof vi.fn>;
-let pause: ReturnType<typeof vi.fn>;
+let play: Mock<() => Promise<void>>;
+let pause: Mock<() => void>;
 
 let container: HTMLElement;
 let root: Root;
@@ -49,8 +49,8 @@ beforeEach(() => {
     addEventListener: (_: string, listener: () => void) => motionListeners.add(listener),
     removeEventListener: (_: string, listener: () => void) => motionListeners.delete(listener),
   }));
-  play = vi.fn(() => Promise.resolve());
-  pause = vi.fn();
+  play = vi.fn<() => Promise<void>>(() => Promise.resolve());
+  pause = vi.fn<() => void>();
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play);
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause);
   container = document.createElement("div");
@@ -160,6 +160,7 @@ describe("ShotClip", () => {
     expect(preloads).toHaveLength(1);
     expect(preloads[0]).toContain(encodeURIComponent(hero.clip!.poster));
     expect(preloads[0]).not.toContain(encodeURIComponent(hero.src));
+    expect(preloads[0]).toContain('fetchPriority="high"');
   });
 
   it("preloads nothing for a clip without priority, like the other theme's hero", () => {

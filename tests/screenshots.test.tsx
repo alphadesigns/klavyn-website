@@ -4,7 +4,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AppFigure, AppShot } from "@/components/AppShot";
-import { allShown, fingerprintShot, heroShots, sharingShots, tourDesktop, tourPhones } from "@/content/screenshots";
+import { allShown, fingerprintShot, heroShots, POSTER_AT, sharingShots, tourDesktop, tourPhones } from "@/content/screenshots";
 
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 
@@ -78,10 +78,28 @@ describe("clips", () => {
     expect(digests.size).toBe(new Set(clips.map((clip) => clip.poster)).size);
   });
 
-  it("records where in each clip its poster was taken", () => {
+  /** A clip's length in seconds, from its movie header (mvhd): timescale and duration. */
+  function clipSeconds(file: string): number {
+    const bytes = readFileSync(file);
+    const box = bytes.indexOf("mvhd");
+    expect(box, file).toBeGreaterThan(0);
+    const isVersion1 = bytes[box + 4] === 1;
+    const timescale = bytes.readUInt32BE(box + (isVersion1 ? 24 : 16));
+    const duration = isVersion1 ? Number(bytes.readBigUInt64BE(box + 28)) : bytes.readUInt32BE(box + 20);
+    return duration / timescale;
+  }
+
+  it("takes every poster from inside its clip", () => {
     for (const clip of clips) {
+      const seconds = clipSeconds(path.join(PUBLIC_DIR, clip.src));
       expect(clip.posterAt, clip.src).toBeGreaterThanOrEqual(0);
+      expect(clip.posterAt, clip.src).toBeLessThan(seconds);
     }
+  });
+
+  it("keeps no poster time for a clip that is gone", () => {
+    const used = new Set(clips.map((clip) => clip.src.replace(/^\/clips\/|\.mp4$/g, "")));
+    expect(Object.keys(POSTER_AT).filter((key) => !used.has(key))).toEqual([]);
   });
 
   it("says what happens in every clip", () => {
