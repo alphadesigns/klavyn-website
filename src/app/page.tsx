@@ -134,7 +134,7 @@ function Tour() {
           <h2 id="tour-title" className="section-title">
             The same vault on your computer and your phone
           </h2>
-          <p className="section-lede">Real screenshots of the app, filled with made-up accounts.</p>
+          <p className="section-lede">The real app, recorded with made-up accounts.</p>
         </div>
         <div className="tour">
           <AppFigure item={tourDesktop} sizes="(min-width: 75rem) 1150px, 92vw" className="tour__desktop" />

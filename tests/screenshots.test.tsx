@@ -1,9 +1,10 @@
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AppFigure, AppShot } from "@/components/AppShot";
-import { allShown, heroShots, sharingShots, tourPhones } from "@/content/screenshots";
+import { allShown, fingerprintShot, heroShots, sharingShots, tourDesktop, tourPhones } from "@/content/screenshots";
 
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 
@@ -41,6 +42,48 @@ describe("screenshots", () => {
   });
 });
 
+describe("clips", () => {
+  const clips = allShown.flatMap((shot) => (shot.clip ? [shot.clip] : []));
+
+  it("records every phone picture", () => {
+    for (const item of [...tourPhones, ...sharingShots]) {
+      expect(item.shot.clip, item.shot.src).toBeDefined();
+    }
+  });
+
+  it("keeps the desktop pictures still until they are recorded", () => {
+    expect(heroShots.light.clip).toBeUndefined();
+    expect(tourDesktop.shot.clip).toBeUndefined();
+  });
+
+  it("plays the fingerprint recording on the security page", () => {
+    expect(fingerprintShot.shot.clip?.src).toBe("/clips/ios/invite-check-key.mp4");
+  });
+
+  it("points every clip at an MP4 and a poster that exist", () => {
+    for (const clip of clips) {
+      const file = path.join(PUBLIC_DIR, clip.src);
+      expect(existsSync(file), clip.src).toBe(true);
+      // An ISO media file opens with an ftyp box: bytes 4 to 8.
+      expect(readFileSync(file).subarray(4, 8).toString("latin1"), clip.src).toBe("ftyp");
+      expect(existsSync(path.join(PUBLIC_DIR, clip.poster)), clip.poster).toBe(true);
+    }
+  });
+
+  it("gives every clip a poster of its own", () => {
+    // Clips that start on the same screen once shared a first frame, so two
+    // cards showed one picture; each poster is chosen to match its caption.
+    const digests = new Set(clips.map((clip) => createHash("sha256").update(readFileSync(path.join(PUBLIC_DIR, clip.poster))).digest("hex")));
+    expect(digests.size).toBe(new Set(clips.map((clip) => clip.poster)).size);
+  });
+
+  it("says what happens in every clip", () => {
+    for (const clip of clips) {
+      expect(clip.description.trim().length, clip.src).toBeGreaterThan(40);
+    }
+  });
+});
+
 describe("AppShot", () => {
   it("frames the desktop app as a window and a phone app as a phone", () => {
     expect(renderToStaticMarkup(<AppShot shot={heroShots.light} sizes="100vw" />)).toContain("shot--desktop");
@@ -57,5 +100,50 @@ describe("AppShot", () => {
   it("puts the caption under the picture", () => {
     const html = renderToStaticMarkup(<AppFigure item={sharingShots[0]} sizes="100vw" />);
     expect(html).toContain("<figcaption>You enter their email.</figcaption>");
+  });
+
+  /** The opening tag of the first element matching `tag.className`, for checks that don't depend on attribute order. */
+  function openingTag(html: string, tag: string, className: string): string {
+    const match = html.match(new RegExp(`<${tag}\\b[^>]*class="${className}"[^>]*>`));
+    expect(match, `<${tag} class="${className}">`).not.toBeNull();
+    return match![0];
+  }
+
+  /** How React writes text into an attribute. */
+  const escaped = (text: string) =>
+    text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const item = tourPhones[0];
+  const html = () => renderToStaticMarkup(<AppFigure item={item} sizes="100vw" />);
+
+  it("plays a recording silently in a loop, with its poster showing until it does", () => {
+    const video = openingTag(html(), "video", "shot__clip");
+    for (const attribute of ['muted=""', 'loop=""', 'playsInline=""', 'preload="none"', 'aria-hidden="true"']) {
+      expect(video).toContain(attribute);
+    }
+    expect(video).toContain(`poster="${item.shot.clip?.poster}"`);
+    expect(video).not.toMatch(/autoplay/i);
+    expect(html()).toContain(`src="${item.shot.clip?.src}"`);
+  });
+
+  it("describes the recording on its wrapper, and keeps the described still for reduced motion", () => {
+    const wrapper = openingTag(html(), "span", "shot__motion");
+    expect(wrapper).toContain('role="img"');
+    expect(wrapper).toContain(`aria-label="${escaped(item.shot.clip!.description)}"`);
+    const still = openingTag(html(), "img", "shot__still");
+    expect(still).toContain(`alt="${escaped(item.shot.alt)}"`);
+    expect(still).not.toMatch(/fetchPriority|preload/i);
+  });
+
+  it("offers a way to stop the recording, named after its caption", () => {
+    const button = openingTag(html(), "button", "shot__toggle");
+    expect(button).toContain('type="button"');
+    expect(button).toContain(`aria-label="${escaped(`Pause the recording: ${item.caption}`)}"`);
+  });
+
+  it("draws a picture without a recording as a plain image", () => {
+    const html = renderToStaticMarkup(<AppShot shot={heroShots.light} sizes="100vw" />);
+    expect(html).not.toContain("<video");
+    expect(html).not.toContain("shot--clip");
   });
 });
