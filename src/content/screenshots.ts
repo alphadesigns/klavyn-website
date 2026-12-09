@@ -13,8 +13,10 @@
  * Some of them also have a clip: a short silent screen recording of the
  * real app doing the thing the picture shows, played in a loop in place of
  * the picture. Clips live in public/clips/<platform>/, as H.264 MP4 540px
- * wide with a WebP of their first frame beside them. The picture is still
- * what people who ask for reduced motion see.
+ * wide with a WebP poster beside them. The poster is a frame picked to
+ * match the caption, not the first frame: several clips start on the same
+ * vault list, and first frames made two cards show one picture. The
+ * picture is still what people who ask for reduced motion see.
  */
 export type Platform = "desktop" | "ios" | "android";
 
@@ -34,7 +36,7 @@ export type Screenshot = {
 export type Clip = {
   /** Path from the site root to the MP4. */
   src: string;
-  /** The clip's first frame, shown until it plays. */
+  /** A frame of the clip that matches the caption, shown until it plays or if it can't. */
   poster: string;
   /** What happens in the clip, for people who can't see it. */
   description: string;
