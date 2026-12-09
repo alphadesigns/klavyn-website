@@ -34,6 +34,9 @@ const MOCK_SECRET_NAME = "Streaming";
 /** The hero picture fills the page on a phone and under half of it on a desktop. */
 const HERO_SHOT_SIZES = "(min-width: 64rem) 560px, 92vw";
 
+/** Names the hero's pause button, which has no caption to borrow. */
+const HERO_CLIP_LABEL = "the Klavyn desktop app";
+
 /** The names a technical reader looks for, kept out of the everyday copy. */
 const BUILT_ON = [
   { value: "Argon2id", label: "turns your passphrase into a key" },
@@ -102,8 +105,8 @@ function ProductShot() {
   return (
     <figure className="mock reveal reveal--3" style={{ margin: 0 }}>
       <div className="mock__window">
-        <AppShot shot={heroShots.light} sizes={HERO_SHOT_SIZES} priority className="shot--bare shot--light" />
-        <AppShot shot={heroShots.dark} sizes={HERO_SHOT_SIZES} className="shot--bare shot--dark" />
+        <AppShot shot={heroShots.light} sizes={HERO_SHOT_SIZES} priority label={HERO_CLIP_LABEL} className="shot--bare shot--light" />
+        <AppShot shot={heroShots.dark} sizes={HERO_SHOT_SIZES} label={HERO_CLIP_LABEL} className="shot--bare shot--dark" />
       </div>
       <div className="mock__wire" aria-hidden="true">
         <span className="mock__wire-label">What the server stores</span>

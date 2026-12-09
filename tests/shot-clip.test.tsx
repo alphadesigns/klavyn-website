@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShot } from "@/components/AppShot";
 import { REDUCED_MOTION, VISIBLE_SHARE } from "@/components/ShotClip";
@@ -149,19 +150,21 @@ describe("ShotClip", () => {
     expect(toggle().getAttribute("aria-label")).toBe("Pause the recording");
   });
 
-  it("gives priority to a clip's poster, never to its hidden still", async () => {
+  // Server output, which is what visitors receive; each render starts with
+  // no record of what was preloaded before, so test order can't matter.
+  const preloadsIn = (html: string) => html.match(/<link rel="preload"[^>]*>/g) ?? [];
+
+  it("preloads the hero's poster, and nothing for its hidden still", () => {
     const hero = heroShots.light;
-    await act(async () => root.render(<AppShot shot={hero} sizes="560px" priority />));
-    const preloads = [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="image"]')];
-    expect(preloads.map((link) => link.getAttribute("href"))).toContain(hero.clip!.poster);
-    expect(preloads.map((link) => link.getAttribute("href"))).not.toContain(hero.src);
-    expect(container.querySelector(".shot__still")?.getAttribute("fetchpriority")).toBeNull();
+    const preloads = preloadsIn(renderToString(<AppShot shot={hero} sizes="560px" priority />));
+    expect(preloads).toHaveLength(1);
+    expect(preloads[0]).toContain(encodeURIComponent(hero.clip!.poster));
+    expect(preloads[0]).not.toContain(encodeURIComponent(hero.src));
   });
 
-  it("preloads nothing for a clip without priority", async () => {
-    document.head.querySelectorAll('link[rel="preload"]').forEach((link) => link.remove());
-    await show();
-    expect(document.head.querySelector(`link[rel="preload"][href="${clipped.shot.clip!.poster}"]`)).toBeNull();
+  it("preloads nothing for a clip without priority, like the other theme's hero", () => {
+    expect(preloadsIn(renderToString(<AppShot shot={heroShots.dark} sizes="560px" />))).toEqual([]);
+    expect(preloadsIn(renderToString(<AppShot shot={clipped.shot} sizes="270px" />))).toEqual([]);
   });
 
   it("still loads a plain picture with priority", async () => {

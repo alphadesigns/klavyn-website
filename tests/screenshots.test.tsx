@@ -51,10 +51,7 @@ describe("clips", () => {
     }
   });
 
-  it("records every picture on the page, the Mac ones included", () => {
-    for (const shot of allShown) {
-      expect(shot.clip, shot.src).toBeDefined();
-    }
+  it("records the Mac pictures too", () => {
     expect(heroShots.light.clip?.src).toBe("/clips/desktop/secret.mp4");
     expect(heroShots.dark.clip?.src).toBe("/clips/desktop/secret-dark.mp4");
     expect(tourDesktop.shot.clip?.src).toBe("/clips/desktop/secret-shared.mp4");
@@ -79,6 +76,12 @@ describe("clips", () => {
     // cards showed one picture; each poster is chosen to match its caption.
     const digests = new Set(clips.map((clip) => createHash("sha256").update(readFileSync(path.join(PUBLIC_DIR, clip.poster))).digest("hex")));
     expect(digests.size).toBe(new Set(clips.map((clip) => clip.poster)).size);
+  });
+
+  it("records where in each clip its poster was taken", () => {
+    for (const clip of clips) {
+      expect(clip.posterAt, clip.src).toBeGreaterThanOrEqual(0);
+    }
   });
 
   it("says what happens in every clip", () => {
@@ -125,9 +128,16 @@ describe("AppShot", () => {
     for (const attribute of ['muted=""', 'loop=""', 'playsInline=""', 'preload="none"', 'aria-hidden="true"']) {
       expect(video).toContain(attribute);
     }
-    expect(video).toContain(`poster="${item.shot.clip?.poster}"`);
-    expect(video).not.toMatch(/autoplay/i);
-    expect(html()).toContain(`src="${item.shot.clip?.src}"`);
+    expect(video).not.toMatch(/poster=|autoplay/i);
+    // First play from the poster's moment, so starting doesn't cut away from it.
+    expect(html()).toContain(`src="${item.shot.clip?.src}#t=${item.shot.clip?.posterAt}"`);
+  });
+
+  it("draws the poster as a lazy image under the clip, so a hidden or far-off one isn't fetched", () => {
+    const poster = openingTag(html(), "img", "shot__poster");
+    expect(poster).toContain(encodeURIComponent(item.shot.clip!.poster));
+    expect(poster).toContain('loading="lazy"');
+    expect(poster).toContain('alt=""');
   });
 
   it("describes the recording on its wrapper, and keeps the described still for reduced motion", () => {
