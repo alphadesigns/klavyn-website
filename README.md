@@ -1,8 +1,10 @@
 # klavyn-web
 
-Marketing site for [Klavyn](https://github.com/alphadesigns/klavyn), the
-self-hosted, end-to-end encrypted password manager. Next.js 16 (App Router),
-fully static, no third-party scripts.
+Marketing site for Klavyn, the end-to-end encrypted password manager run as
+a service at vault.klavyn.com. Next.js 16 (App Router), fully static, no
+third-party scripts. The installers themselves are not served from here: the
+site links to download.klavyn.com, where the app repository's release step
+publishes them.
 
 Page views and download clicks are counted without cookies: a small script
 of our own sends them to PostHog's EU host. PostHog sees the visitor's IP
@@ -44,11 +46,10 @@ fails the build instead of shipping broken links.
 ## Layout
 
 ```
-src/lib/site.ts          product facts, nav, routes: change the domain or repo here
+src/lib/site.ts          product facts, nav, routes: change the domain or download host here
 src/lib/seo.ts           per-page metadata and JSON-LD builders
 src/content/faq.ts       FAQ copy, shared by the page and FAQPage structured data
 src/content/download.ts  per-platform status: flip one field when a release adds a platform
-src/content/self-host.tsx shell snippets (rendered and copyable forms from one source)
 src/app/                 pages, sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx
 src/app/globals.css      design tokens (light and dark) and all styles
 ```

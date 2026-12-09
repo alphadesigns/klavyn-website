@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { GithubIcon } from "@/components/icons";
+import { DownloadIcon } from "@/components/icons";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { nav, site } from "@/lib/site";
@@ -25,10 +25,10 @@ export function SiteHeader() {
           </ul>
           <MobileMenu />
           <ThemeToggle />
-          <a href={site.repoUrl} className="btn btn--secondary btn--sm">
-            <GithubIcon />
-            <span className="site-header__repo-label">GitHub</span>
-          </a>
+          <Link href="/#download" className="btn btn--primary btn--sm">
+            <DownloadIcon />
+            <span className="site-header__download-label">Download</span>
+          </Link>
         </nav>
       </div>
     </header>

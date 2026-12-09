@@ -6,7 +6,7 @@ import {
   TESTFLIGHT_URL,
   platformLink,
   platforms,
-  releasesUrl,
+  downloadPageUrl,
   type PlatformId,
   type PlatformStatus as Status,
 } from "@/content/download";
@@ -17,9 +17,9 @@ const render = (name: string, status: Status, link?: string) =>
   renderToStaticMarkup(<PlatformStatus platform={{ id: name.toLowerCase() as PlatformId, name, status, link }} />);
 
 describe("PlatformStatus", () => {
-  it("links an available platform's label to the releases page", () => {
+  it("links an available platform with no file of its own to the download page", () => {
     const html = render("macOS", "available");
-    expect(html).toContain(`<a href="${releasesUrl}"`);
+    expect(html).toContain(`<a href="${downloadPageUrl}"`);
     expect(html).toContain(STATUS_LABELS.available);
   });
 
@@ -28,10 +28,10 @@ describe("PlatformStatus", () => {
     expect(render("Android", "available")).toContain("for Android");
   });
 
-  it("links a TestFlight beta to its invitation, never to the releases page", () => {
+  it("links a TestFlight beta to its invitation, never to the download page", () => {
     const html = render("iOS", "testflight", TESTFLIGHT_URL);
     expect(html).toContain(`<a href="${TESTFLIGHT_URL}"`);
-    expect(html).not.toContain(releasesUrl);
+    expect(html).not.toContain(downloadPageUrl);
     expect(html).toContain(STATUS_LABELS.testflight);
     expect(html).toContain("for iOS");
   });

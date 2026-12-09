@@ -65,7 +65,7 @@ export default function SecurityPage() {
           <Breadcrumb trail={[{ name: "Home", path: "/" }, { name: "Security", path: "/security" }]} />
           <span className="eyebrow">Security model</span>
           <h1>A server that stores your vault and can’t read it</h1>
-          <Sentences className="section-lede" text={`${site.name} is designed so that whoever runs the server, including you, never holds anything that could decrypt a password. Here is how, and where the limits are.`} />
+          <Sentences className="section-lede" text={`${site.name} is designed so that whoever runs the server, us included, never holds anything that could decrypt a password. Here is how, and where the limits are.`} />
         </div>
       </section>
 
@@ -95,7 +95,7 @@ export default function SecurityPage() {
               can’t present one secret’s contents under another secret’s name.
             </li>
           </ul>
-          <Sentences marked text="The operator can also see who shares with whom. They can’t alter, relabel or replace a secret you own." />
+          <Sentences marked text="We can also see who shares with whom. We can’t alter, relabel or replace a secret you own." />
 
           <h2 id="revoking">{SECTIONS.revoking}</h2>
           <Sentences marked text={`When you remove someone, ${site.name} generates a new key, re-encrypts the secret and re-wraps it for everyone who still has access. A revoked person who kept the old key can’t read anything you change afterwards. Pending invites are cancelled too, because they carried the old key.`} />
@@ -126,8 +126,8 @@ export default function SecurityPage() {
 
 
           <h2 id="google">{SECTIONS.google}</h2>
-          <Sentences marked text="Operators can enable Sign in with Google. Google proves who you are, but it can’t produce key material: you still enter your master password, and the vault key is still derived from it on your device." />
-          <Sentences marked text="The cost: someone who takes over your Google account can reach the server as you and see secret names, sharing and ciphertext. They still can’t read a single secret. It’s off unless the operator turns it on." />
+          <Sentences marked text="You can sign in with Google. Google proves who you are, but it can’t produce key material: you still enter your passphrase, and the vault key is still derived from it on your device." />
+          <Sentences marked text="The cost: someone who takes over your Google account can reach the server as you and see secret names, sharing and ciphertext. They still can’t read a single secret. It’s optional: an account made with a passphrase never involves Google." />
 
           <h2 id="versions">{SECTIONS.versions}</h2>
           <Sentences marked text="The protocol, the encryption scheme and the field layout each carry a version number. A build reads its own formats and refuses the rest by name, so it can’t be walked back to a weaker scheme, and it won’t silently drop a field it doesn’t recognise and save the secret back." />
@@ -135,42 +135,36 @@ export default function SecurityPage() {
           <h2 id="limits">{SECTIONS.limits}</h2>
           <ul>
             <li>
-              <strong>There is no password recovery.</strong> Not by the operator,
-              not by Google, not by anyone. You can change your passphrase while
+              <strong>There is no password recovery.</strong> Not by us, not by
+              Google, not by anyone. You can change your passphrase while
               you still know it, and every key is re-wrapped in one step.
             </li>
             <li>
-              <strong>Moving a server to a new domain invalidates logins,</strong>{" "}
-              because credentials are bound to the address. Vaults still decrypt,
-              but accounts must be created again. Pick the address before you
-              invite people.
-            </li>
-            <li>
-              <strong>HTTPS is required</strong> for any server that isn’t on
-              your own machine. The app refuses plain HTTP except to localhost.
-            </li>
-            <li>
-              <strong>For a secret shared with you,</strong> a malicious operator
+              <strong>For a secret shared with you,</strong> a compromised server
               could show you fabricated contents. They can’t learn the real
               ones, and you can’t write to it, so nothing leaks.
             </li>
           </ul>
           <ul className="sentences sentences--marked">
             <li>
-              The full design, including every edge case, is in the{" "}
-              <a href={`${site.repoUrl}#how-the-security-works`}>project README</a>.
+              Everything the service records, and for how long, is in the{" "}
+              <Link href="/privacy">privacy policy</Link>.
             </li>
-            <li>The code is open for review.</li>
+            <li>
+              Found a weakness? Tell us at{" "}
+              <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> before
+              anyone else.
+            </li>
           </ul>
 
           <div className="btn-row" style={{ marginTop: "var(--space-7)" }}>
-            <Link href="/self-host" className="btn btn--primary">
-              Host your own vault
+            <Link href="/#download" className="btn btn--primary">
+              Download the app
               <ArrowRightIcon />
             </Link>
-            <a href={site.repoUrl} className="btn btn--secondary">
-              Read the source
-            </a>
+            <Link href="/privacy" className="btn btn--secondary">
+              Read the privacy policy
+            </Link>
           </div>
         </article>
         <PageToc sections={toc} />
