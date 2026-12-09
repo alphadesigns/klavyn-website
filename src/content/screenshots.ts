@@ -59,7 +59,7 @@ function shot(platform: Platform, name: string, alt: string): Screenshot {
  * Where each poster was cut from its clip, in seconds. Regenerate a poster
  * and this must change with it, or the first play jumps.
  */
-const POSTER_AT: Record<string, number> = {
+export const POSTER_AT: Readonly<Record<string, number>> = {
   "desktop/secret": 8.6,
   "desktop/secret-dark": 8.6,
   "desktop/secret-shared": 6.4,

@@ -92,6 +92,8 @@ export function ShotClip({ shot, sizes, label, priority = false }: ShotClipProps
           height={shot.height}
           sizes={sizes}
           priority={priority}
+          // Next 16's priority only preloads; the fetch priority has to be asked for.
+          fetchPriority={priority ? "high" : undefined}
         />
         <video
           ref={video}

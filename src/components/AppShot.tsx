@@ -30,7 +30,15 @@ export function AppShot({ shot, sizes, priority = false, label, className }: App
       {clip ? (
         <ShotClip shot={{ ...shot, clip }} sizes={sizes} label={label} priority={priority} />
       ) : (
-        <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} priority={priority} />
+        <Image
+          src={shot.src}
+          alt={shot.alt}
+          width={shot.width}
+          height={shot.height}
+          sizes={sizes}
+          priority={priority}
+          fetchPriority={priority ? "high" : undefined}
+        />
       )}
     </span>
   );
