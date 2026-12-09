@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -69,6 +70,13 @@ describe("clips", () => {
     }
   });
 
+  it("gives every clip a poster of its own", () => {
+    // Clips that start on the same screen once shared a first frame, so two
+    // cards showed one picture; each poster is chosen to match its caption.
+    const digests = new Set(clips.map((clip) => createHash("sha256").update(readFileSync(path.join(PUBLIC_DIR, clip.poster))).digest("hex")));
+    expect(digests.size).toBe(new Set(clips.map((clip) => clip.poster)).size);
+  });
+
   it("says what happens in every clip", () => {
     for (const clip of clips) {
       expect(clip.description.trim().length, clip.src).toBeGreaterThan(40);
@@ -94,27 +102,43 @@ describe("AppShot", () => {
     expect(html).toContain("<figcaption>You enter their email.</figcaption>");
   });
 
-  it("plays a recording silently in a loop, with its first frame showing until it does", () => {
-    const html = renderToStaticMarkup(<AppShot shot={tourPhones[0].shot} sizes="100vw" />);
-    expect(html).toContain("<video");
-    expect(html).toMatch(/muted=""/);
-    expect(html).toContain('loop=""');
-    expect(html).toContain('playsInline=""');
-    expect(html).toContain('poster="/clips/ios/vault.poster.webp"');
-    expect(html).toContain('src="/clips/ios/vault.mp4"');
-    expect(html).not.toContain("autoplay");
+  /** The opening tag of the first element matching `tag.className`, for checks that don't depend on attribute order. */
+  function openingTag(html: string, tag: string, className: string): string {
+    const match = html.match(new RegExp(`<${tag}\\b[^>]*class="${className}"[^>]*>`));
+    expect(match, `<${tag} class="${className}">`).not.toBeNull();
+    return match![0];
+  }
+
+  /** How React writes text into an attribute. */
+  const escaped = (text: string) =>
+    text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const item = tourPhones[0];
+  const html = () => renderToStaticMarkup(<AppFigure item={item} sizes="100vw" />);
+
+  it("plays a recording silently in a loop, with its poster showing until it does", () => {
+    const video = openingTag(html(), "video", "shot__clip");
+    for (const attribute of ['muted=""', 'loop=""', 'playsInline=""', 'preload="none"', 'aria-hidden="true"']) {
+      expect(video).toContain(attribute);
+    }
+    expect(video).toContain(`poster="${item.shot.clip?.poster}"`);
+    expect(video).not.toMatch(/autoplay/i);
+    expect(html()).toContain(`src="${item.shot.clip?.src}"`);
   });
 
-  it("keeps the still picture beside the recording, for reduced motion", () => {
-    const html = renderToStaticMarkup(<AppShot shot={tourPhones[0].shot} sizes="100vw" />);
-    expect(html).toContain("shot__still");
-    expect(html).toContain(tourPhones[0].shot.alt);
-    expect(html).toContain(`aria-label="${tourPhones[0].shot.clip?.description}"`);
+  it("describes the recording on its wrapper, and keeps the described still for reduced motion", () => {
+    const wrapper = openingTag(html(), "span", "shot__motion");
+    expect(wrapper).toContain('role="img"');
+    expect(wrapper).toContain(`aria-label="${escaped(item.shot.clip!.description)}"`);
+    const still = openingTag(html(), "img", "shot__still");
+    expect(still).toContain(`alt="${escaped(item.shot.alt)}"`);
+    expect(still).not.toMatch(/fetchPriority|preload/i);
   });
 
-  it("offers a way to stop the recording", () => {
-    const html = renderToStaticMarkup(<AppShot shot={tourPhones[0].shot} sizes="100vw" />);
-    expect(html).toMatch(/<button type="button" class="shot__toggle" aria-label="Pause the recording">/);
+  it("offers a way to stop the recording, named after its caption", () => {
+    const button = openingTag(html(), "button", "shot__toggle");
+    expect(button).toContain('type="button"');
+    expect(button).toContain(`aria-label="${escaped(`Pause the recording: ${item.caption}`)}"`);
   });
 
   it("draws a picture without a recording as a plain image", () => {
