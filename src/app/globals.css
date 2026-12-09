@@ -766,6 +766,12 @@ pre {
   transition: opacity 0.2s ease;
 }
 
+/* On the Mac window the top right is the app's toolbar; the traffic lights are only chrome. */
+.shot--desktop .shot__toggle {
+  right: auto;
+  left: 0.45rem;
+}
+
 /* A 44px target around the 32px button. */
 .shot__toggle::before {
   content: "";

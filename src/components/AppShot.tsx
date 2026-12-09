@@ -10,7 +10,7 @@ type AppShotProps = {
    * layout the picture sits in.
    */
   sizes: string;
-  /** Load straight away. Only for a picture visible when the page opens, and not one with a clip. */
+  /** Load straight away. Only for a picture visible when the page opens; for a clip, its poster. */
   priority?: boolean;
   /** For a clip: what tells its pause button apart from the others, e.g. the caption. */
   label?: string;
@@ -25,14 +25,10 @@ type AppShotProps = {
 export function AppShot({ shot, sizes, priority = false, label, className }: AppShotProps) {
   const frame = shot.platform === "desktop" ? "shot--desktop" : "shot--phone";
   const { clip } = shot;
-  if (clip && priority) {
-    // Priority would preload the still, which a clip hides from almost everyone.
-    throw new Error(`${shot.src} has a clip, so it cannot be loaded with priority`);
-  }
   return (
     <span className={["shot", frame, clip && "shot--clip", className].filter(Boolean).join(" ")}>
       {clip ? (
-        <ShotClip shot={{ ...shot, clip }} sizes={sizes} label={label} />
+        <ShotClip shot={{ ...shot, clip }} sizes={sizes} label={label} priority={priority} />
       ) : (
         <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} priority={priority} />
       )}

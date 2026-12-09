@@ -64,20 +64,32 @@ export type CaptionedScreenshot = { shot: Screenshot; caption: string };
 
 /** The hero picture, in the light and dark themes. */
 export const heroShots = {
-  light: shot(
-    "desktop",
+  light: withClip(
+    shot(
+      "desktop",
+      "secret",
+      "The Klavyn desktop app. A list of saved passwords on the left, grouped under Home, Money and Work. The Streaming entry is open, showing its username, a hidden password, web address, notes and that it is shared with sam@example.com.",
+    ),
     "secret",
-    "The Klavyn desktop app. A list of saved passwords on the left, grouped under Home, Money and Work. The Streaming entry is open, showing its username, a hidden password, web address, notes and that it is shared with sam@example.com.",
+    "The Klavyn desktop app on a Mac. The pointer opens the Streaming entry from the list, reveals its password, which starts a countdown to hiding it again, and copies it: a message says the clipboard clears in 30 seconds.",
   ),
-  dark: shot("desktop", "secret-dark", "The same Streaming entry in the Klavyn desktop app, in the dark theme."),
+  dark: withClip(
+    shot("desktop", "secret-dark", "The same Streaming entry in the Klavyn desktop app, in the dark theme."),
+    "secret-dark",
+    "The same in the dark theme: the Streaming entry is opened, its password revealed and then copied, and the clipboard clears in 30 seconds.",
+  ),
 } as const;
 
 /** "A look inside": the desktop app first, then the phone apps. */
 export const tourDesktop: CaptionedScreenshot = {
-  shot: shot(
-    "desktop",
+  shot: withClip(
+    shot(
+      "desktop",
+      "secret-shared",
+      "The Home Wi-Fi entry in the desktop app. Under Sharing, sam@example.com can view it and an invite to maya@example.com is pending.",
+    ),
     "secret-shared",
-    "The Home Wi-Fi entry in the desktop app. Under Sharing, sam@example.com can view it and an invite to maya@example.com is pending.",
+    "The Home Wi-Fi entry is opened in the desktop app. Under Sealed for, sam@example.com can view it and an invite to maya@example.com is pending. Then Invite People is opened and alex@example.com is typed in.",
   ),
   caption: "On a Mac. Each password shows who can see it, and who you’ve invited.",
 };

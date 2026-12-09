@@ -51,9 +51,13 @@ describe("clips", () => {
     }
   });
 
-  it("keeps the desktop pictures still until they are recorded", () => {
-    expect(heroShots.light.clip).toBeUndefined();
-    expect(tourDesktop.shot.clip).toBeUndefined();
+  it("records every picture on the page, the Mac ones included", () => {
+    for (const shot of allShown) {
+      expect(shot.clip, shot.src).toBeDefined();
+    }
+    expect(heroShots.light.clip?.src).toBe("/clips/desktop/secret.mp4");
+    expect(heroShots.dark.clip?.src).toBe("/clips/desktop/secret-dark.mp4");
+    expect(tourDesktop.shot.clip?.src).toBe("/clips/desktop/secret-shared.mp4");
   });
 
   it("plays the fingerprint recording on the security page", () => {
@@ -142,7 +146,9 @@ describe("AppShot", () => {
   });
 
   it("draws a picture without a recording as a plain image", () => {
-    const html = renderToStaticMarkup(<AppShot shot={heroShots.light} sizes="100vw" />);
+    const still = { ...heroShots.light, clip: undefined };
+    const html = renderToStaticMarkup(<AppShot shot={still} sizes="100vw" />);
+    expect(html).toContain('alt="');
     expect(html).not.toContain("<video");
     expect(html).not.toContain("shot--clip");
   });

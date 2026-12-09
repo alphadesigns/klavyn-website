@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 import { PauseIcon, PlayIcon } from "@/components/icons";
 import type { Clip, Screenshot } from "@/content/screenshots";
 
@@ -25,6 +26,8 @@ type ShotClipProps = {
   sizes: string;
   /** Names the pause button apart from the others on the page, e.g. the caption. */
   label?: string;
+  /** On screen when the page opens: fetch the poster straight away. */
+  priority?: boolean;
 };
 
 /**
@@ -35,9 +38,11 @@ type ShotClipProps = {
  * off screen. The pause button is there because anything that moves on its
  * own for more than five seconds has to be stoppable (WCAG 2.2.2).
  *
- * The still is never given priority loading: most visitors never see it.
+ * Priority goes to the poster, which is what nearly everyone sees first;
+ * never to the still, which most visitors never see.
  */
-export function ShotClip({ shot, sizes, label }: ShotClipProps) {
+export function ShotClip({ shot, sizes, label, priority = false }: ShotClipProps) {
+  if (priority) preload(shot.clip.poster, { as: "image", fetchPriority: "high" });
   const video = useRef<HTMLVideoElement>(null);
   const [isPaused, setPaused] = useState(false);
   const [isInView, setInView] = useState(false);

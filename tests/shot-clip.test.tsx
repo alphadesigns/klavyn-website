@@ -149,12 +149,24 @@ describe("ShotClip", () => {
     expect(toggle().getAttribute("aria-label")).toBe("Pause the recording");
   });
 
-  it("refuses priority loading on a clip, whose still most people never see", () => {
-    expect(() => act(() => root.render(<AppShot shot={clipped.shot} sizes="270px" priority />))).toThrow(/cannot be loaded with priority/);
+  it("gives priority to a clip's poster, never to its hidden still", async () => {
+    const hero = heroShots.light;
+    await act(async () => root.render(<AppShot shot={hero} sizes="560px" priority />));
+    const preloads = [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="image"]')];
+    expect(preloads.map((link) => link.getAttribute("href"))).toContain(hero.clip!.poster);
+    expect(preloads.map((link) => link.getAttribute("href"))).not.toContain(hero.src);
+    expect(container.querySelector(".shot__still")?.getAttribute("fetchpriority")).toBeNull();
+  });
+
+  it("preloads nothing for a clip without priority", async () => {
+    document.head.querySelectorAll('link[rel="preload"]').forEach((link) => link.remove());
+    await show();
+    expect(document.head.querySelector(`link[rel="preload"][href="${clipped.shot.clip!.poster}"]`)).toBeNull();
   });
 
   it("still loads a plain picture with priority", async () => {
-    await act(async () => root.render(<AppShot shot={heroShots.light} sizes="100vw" priority />));
-    expect(container.querySelector("img")?.getAttribute("alt")).toBe(heroShots.light.alt);
+    const still = { ...heroShots.light, clip: undefined };
+    await act(async () => root.render(<AppShot shot={still} sizes="100vw" priority />));
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe(still.alt);
   });
 });
