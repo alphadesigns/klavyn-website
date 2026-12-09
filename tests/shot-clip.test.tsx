@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShot } from "@/components/AppShot";
 import { REDUCED_MOTION, VISIBLE_SHARE } from "@/components/ShotClip";
@@ -149,12 +150,26 @@ describe("ShotClip", () => {
     expect(toggle().getAttribute("aria-label")).toBe("Pause the recording");
   });
 
-  it("refuses priority loading on a clip, whose still most people never see", () => {
-    expect(() => act(() => root.render(<AppShot shot={clipped.shot} sizes="270px" priority />))).toThrow(/cannot be loaded with priority/);
+  // Server output, which is what visitors receive; each render starts with
+  // no record of what was preloaded before, so test order can't matter.
+  const preloadsIn = (html: string) => html.match(/<link rel="preload"[^>]*>/g) ?? [];
+
+  it("preloads the hero's poster, and nothing for its hidden still", () => {
+    const hero = heroShots.light;
+    const preloads = preloadsIn(renderToString(<AppShot shot={hero} sizes="560px" priority />));
+    expect(preloads).toHaveLength(1);
+    expect(preloads[0]).toContain(encodeURIComponent(hero.clip!.poster));
+    expect(preloads[0]).not.toContain(encodeURIComponent(hero.src));
+  });
+
+  it("preloads nothing for a clip without priority, like the other theme's hero", () => {
+    expect(preloadsIn(renderToString(<AppShot shot={heroShots.dark} sizes="560px" />))).toEqual([]);
+    expect(preloadsIn(renderToString(<AppShot shot={clipped.shot} sizes="270px" />))).toEqual([]);
   });
 
   it("still loads a plain picture with priority", async () => {
-    await act(async () => root.render(<AppShot shot={heroShots.light} sizes="100vw" priority />));
-    expect(container.querySelector("img")?.getAttribute("alt")).toBe(heroShots.light.alt);
+    const still = { ...heroShots.light, clip: undefined };
+    await act(async () => root.render(<AppShot shot={still} sizes="100vw" priority />));
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe(still.alt);
   });
 });

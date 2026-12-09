@@ -12,8 +12,8 @@
  *
  * Some of them also have a clip: a short silent screen recording of the
  * real app doing the thing the picture shows, played in a loop in place of
- * the picture. Clips live in public/clips/<platform>/, as H.264 MP4 540px
- * wide with a WebP poster beside them. The poster is a frame picked to
+ * the picture. Clips live in public/clips/<platform>/, as H.264 MP4 (540px
+ * wide for phones, 1120 or 1560 for the Mac) with a WebP poster beside them. The poster is a frame picked to
  * match the caption, not the first frame: several clips start on the same
  * vault list, and first frames made two cards show one picture. The
  * picture is still what people who ask for reduced motion see.
@@ -38,6 +38,8 @@ export type Clip = {
   src: string;
   /** A frame of the clip that matches the caption, shown until it plays or if it can't. */
   poster: string;
+  /** Where in the clip the poster was taken, in seconds; the clip's first play starts there. */
+  posterAt: number;
   /** What happens in the clip, for people who can't see it. */
   description: string;
 };
@@ -53,10 +55,30 @@ function shot(platform: Platform, name: string, alt: string): Screenshot {
   return { src: `/screenshots/${platform}/${name}.webp`, ...PLATFORM_SIZE[platform], alt, platform };
 }
 
+/**
+ * Where each poster was cut from its clip, in seconds. Regenerate a poster
+ * and this must change with it, or the first play jumps.
+ */
+const POSTER_AT: Record<string, number> = {
+  "desktop/secret": 8.6,
+  "desktop/secret-dark": 8.6,
+  "desktop/secret-shared": 6.4,
+  "ios/vault": 7.4,
+  "ios/copied": 6.0,
+  "ios/invite": 10.5,
+  "ios/invite-check-key": 12.0,
+  "ios/shared": 3.5,
+  "android/vault-dark": 0.5,
+  "android/locked": 4.8,
+};
+
 /** The same screenshot, with the recording at public/clips/<platform>/<name>.mp4 to play in its place. */
 function withClip(screenshot: Screenshot, name: string, description: string): Screenshot {
-  const base = `/clips/${screenshot.platform}/${name}`;
-  return { ...screenshot, clip: { src: `${base}.mp4`, poster: `${base}.poster.webp`, description } };
+  const key = `${screenshot.platform}/${name}`;
+  const posterAt = POSTER_AT[key];
+  if (posterAt === undefined) throw new Error(`No poster time recorded for the clip ${key}`);
+  const base = `/clips/${key}`;
+  return { ...screenshot, clip: { src: `${base}.mp4`, poster: `${base}.poster.webp`, posterAt, description } };
 }
 
 /** A screenshot with the sentence shown under it. */
@@ -64,20 +86,32 @@ export type CaptionedScreenshot = { shot: Screenshot; caption: string };
 
 /** The hero picture, in the light and dark themes. */
 export const heroShots = {
-  light: shot(
-    "desktop",
+  light: withClip(
+    shot(
+      "desktop",
+      "secret",
+      "The Klavyn desktop app. A list of saved passwords on the left, grouped under Home, Money and Work. The Streaming entry is open, showing its username, a hidden password, web address, notes and that it is shared with sam@example.com.",
+    ),
     "secret",
-    "The Klavyn desktop app. A list of saved passwords on the left, grouped under Home, Money and Work. The Streaming entry is open, showing its username, a hidden password, web address, notes and that it is shared with sam@example.com.",
+    "The Klavyn desktop app on a Mac. The pointer opens the Streaming entry from the list, reveals its password, which starts a countdown to hiding it again, and copies it: a message says the clipboard clears in 30 seconds.",
   ),
-  dark: shot("desktop", "secret-dark", "The same Streaming entry in the Klavyn desktop app, in the dark theme."),
+  dark: withClip(
+    shot("desktop", "secret-dark", "The same Streaming entry in the Klavyn desktop app, in the dark theme."),
+    "secret-dark",
+    "The same in the dark theme: the Streaming entry is opened, its password revealed and then copied, and the clipboard clears in 30 seconds.",
+  ),
 } as const;
 
 /** "A look inside": the desktop app first, then the phone apps. */
 export const tourDesktop: CaptionedScreenshot = {
-  shot: shot(
-    "desktop",
+  shot: withClip(
+    shot(
+      "desktop",
+      "secret-shared",
+      "The Home Wi-Fi entry in the desktop app. Under Sharing, sam@example.com can view it and an invite to maya@example.com is pending.",
+    ),
     "secret-shared",
-    "The Home Wi-Fi entry in the desktop app. Under Sharing, sam@example.com can view it and an invite to maya@example.com is pending.",
+    "The Home Wi-Fi entry is opened in the desktop app. Under Sealed for, sam@example.com can view it and an invite to maya@example.com is pending. Then Invite People is opened and alex@example.com is typed in.",
   ),
   caption: "On a Mac. Each password shows who can see it, and who you’ve invited.",
 };

@@ -729,17 +729,21 @@ pre {
   position: relative;
 }
 
-/* The clip's accessible wrapper (role="img"); the video inside is hidden from screen readers. */
+/* The clip's accessible wrapper (role="img"); what is inside is hidden from screen readers. */
 .shot__motion {
+  position: relative;
   display: block;
 }
 
-/* Sized by its width and height attributes, which are the screenshot's;
-   cover absorbs the pixel or two an Android clip is off at 540 wide. */
+/* The poster sizes the box; the video lies over it and, until it has a
+   frame to show, lets the poster through. Cover absorbs the pixel or two
+   an Android clip is off the screenshot's shape at 540 wide. */
 .shot__clip {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -764,6 +768,22 @@ pre {
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.2s ease;
+}
+
+/* On the Mac window the top right is the app's toolbar; the traffic lights are only chrome. */
+.shot--desktop .shot__toggle {
+  right: auto;
+  left: 0.45rem;
+}
+
+/* A small Mac window: keep the button to the size of the traffic lights. */
+@media (max-width: 39.99rem) {
+  .shot--desktop .shot__toggle {
+    top: 0.2rem;
+    left: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
 }
 
 /* A 44px target around the 32px button. */

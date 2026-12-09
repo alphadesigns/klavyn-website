@@ -25,6 +25,8 @@ type ShotClipProps = {
   sizes: string;
   /** Names the pause button apart from the others on the page, e.g. the caption. */
   label?: string;
+  /** On screen when the page opens: load the poster straight away. */
+  priority?: boolean;
 };
 
 /**
@@ -35,9 +37,16 @@ type ShotClipProps = {
  * off screen. The pause button is there because anything that moves on its
  * own for more than five seconds has to be stoppable (WCAG 2.2.2).
  *
- * The still is never given priority loading: most visitors never see it.
+ * The poster is an image under the video rather than the video's poster
+ * attribute, which browsers fetch even for a video that is hidden: the
+ * hero's other theme, or a clip far down the page. As an image it loads
+ * lazily, and priority goes to it, never to the still most visitors never
+ * see. The clip starts at the poster's moment, so playing doesn't cut away.
+ *
+ * Each clip keeps its own paused state: pausing the hero and then
+ * switching the site's theme shows the other theme's hero playing.
  */
-export function ShotClip({ shot, sizes, label }: ShotClipProps) {
+export function ShotClip({ shot, sizes, label, priority = false }: ShotClipProps) {
   const video = useRef<HTMLVideoElement>(null);
   const [isPaused, setPaused] = useState(false);
   const [isInView, setInView] = useState(false);
@@ -75,19 +84,28 @@ export function ShotClip({ shot, sizes, label }: ShotClipProps) {
   return (
     <>
       <span className="shot__motion" role="img" aria-label={shot.clip.description}>
+        <Image
+          className="shot__poster"
+          src={shot.clip.poster}
+          alt=""
+          width={shot.width}
+          height={shot.height}
+          sizes={sizes}
+          priority={priority}
+        />
         <video
           ref={video}
           className="shot__clip"
           width={shot.width}
           height={shot.height}
-          poster={shot.clip.poster}
           muted
           loop
           playsInline
           preload="none"
           aria-hidden="true"
         >
-          <source src={shot.clip.src} type="video/mp4" />
+          {/* A media fragment: the first play starts at the poster's frame; the loop restarts at 0. */}
+          <source src={`${shot.clip.src}#t=${shot.clip.posterAt}`} type="video/mp4" />
         </video>
       </span>
       <Image className="shot__still" src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} />
