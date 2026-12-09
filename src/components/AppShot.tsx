@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ShotClip } from "@/components/ShotClip";
 import type { CaptionedScreenshot, Screenshot } from "@/content/screenshots";
 
 type AppShotProps = {
@@ -16,13 +17,19 @@ type AppShotProps = {
 
 /**
  * One app screenshot in a frame: a window edge for the desktop app, a phone
- * body for the phone apps.
+ * body for the phone apps. A screenshot with a clip plays the recording in
+ * its place.
  */
 export function AppShot({ shot, sizes, priority = false, className }: AppShotProps) {
   const frame = shot.platform === "desktop" ? "shot--desktop" : "shot--phone";
+  const { clip } = shot;
   return (
-    <span className={["shot", frame, className].filter(Boolean).join(" ")}>
-      <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} priority={priority} />
+    <span className={["shot", frame, clip && "shot--clip", className].filter(Boolean).join(" ")}>
+      {clip ? (
+        <ShotClip shot={{ ...shot, clip }} sizes={sizes} priority={priority} />
+      ) : (
+        <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} priority={priority} />
+      )}
     </span>
   );
 }

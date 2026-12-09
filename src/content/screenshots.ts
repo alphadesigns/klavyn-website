@@ -9,6 +9,12 @@
  * as, at under a third of the size. The desktop ones carry a Display P3
  * colour profile, which has to survive any re-export or their colours shift.
  * To add one: cwebp -lossless -exact -z 9 -metadata icc in.png -o out.webp
+ *
+ * Some of them also have a clip: a short silent screen recording of the
+ * real app doing the thing the picture shows, played in a loop in place of
+ * the picture. Clips live in public/clips/<platform>/, as H.264 MP4 540px
+ * wide with a WebP of their first frame beside them. The picture is still
+ * what people who ask for reduced motion see.
  */
 export type Platform = "desktop" | "ios" | "android";
 
@@ -21,6 +27,17 @@ export type Screenshot = {
   /** What the picture shows, for people who can't see it. */
   alt: string;
   platform: Platform;
+  /** A recording of the app doing what the picture shows, played in its place. */
+  clip?: Clip;
+};
+
+export type Clip = {
+  /** Path from the site root to the MP4. */
+  src: string;
+  /** The clip's first frame, shown until it plays. */
+  poster: string;
+  /** What happens in the clip, for people who can't see it. */
+  description: string;
 };
 
 /** Every screenshot of a platform was captured at one size. */
@@ -32,6 +49,12 @@ const PLATFORM_SIZE: Record<Platform, { width: number; height: number }> = {
 
 function shot(platform: Platform, name: string, alt: string): Screenshot {
   return { src: `/screenshots/${platform}/${name}.webp`, ...PLATFORM_SIZE[platform], alt, platform };
+}
+
+/** The same screenshot, with the recording at public/clips/<platform>/<name>.mp4 to play in its place. */
+function withClip(screenshot: Screenshot, name: string, description: string): Screenshot {
+  const base = `/clips/${screenshot.platform}/${name}`;
+  return { ...screenshot, clip: { src: `${base}.mp4`, poster: `${base}.poster.webp`, description } };
 }
 
 /** A screenshot with the sentence shown under it. */
@@ -59,26 +82,42 @@ export const tourDesktop: CaptionedScreenshot = {
 
 export const tourPhones: readonly CaptionedScreenshot[] = [
   {
-    shot: shot("ios", "vault", "The vault on an iPhone: passwords listed under Home, Money and Work, each with a copy button."),
+    shot: withClip(
+      shot("ios", "vault", "The vault on an iPhone: passwords listed under Home, Money and Work, each with a copy button."),
+      "vault",
+      "The vault on an iPhone. Tapping Work, then Money, narrows the list to that project, and All brings everything back. Then the copy button on Home Wi-Fi is tapped, and a message says the password was copied and the clipboard clears in 30 seconds.",
+    ),
     caption: "On an iPhone. Everything in one list, grouped your way.",
   },
   {
-    shot: shot(
-      "ios",
+    shot: withClip(
+      shot(
+        "ios",
+        "copied",
+        "An entry on an iPhone with its password shown and a countdown. A message reads: Password copied, clipboard clears in 30 seconds.",
+      ),
       "copied",
-      "An entry on an iPhone with its password shown and a countdown. A message reads: Password copied, clipboard clears in 30 seconds.",
+      "The Streaming entry is opened on an iPhone. Its password is shown and then copied, a message says the clipboard clears in 30 seconds, and a countdown under the password starts.",
     ),
     caption: "Copy a password and the clipboard clears itself after 30 seconds.",
   },
   {
-    shot: shot("android", "vault-dark", "The vault on an Android phone in the dark theme, with a banner saying one invitation is waiting."),
+    shot: withClip(
+      shot("android", "vault-dark", "The vault on an Android phone in the dark theme, with a banner saying one invitation is waiting."),
+      "vault-dark",
+      "The vault on an Android phone in the dark theme. The Home and Money filters each narrow the list, All brings everything back, the list scrolls down and up again, and a password is copied.",
+    ),
     caption: "On Android, in dark. Each system gets its own look.",
   },
   {
-    shot: shot(
-      "android",
+    shot: withClip(
+      shot(
+        "android",
+        "locked",
+        "The lock screen on an Android phone. It reads Vault locked and asks for the vault passphrase, with an Unlock vault button.",
+      ),
       "locked",
-      "The lock screen on an Android phone. It reads Vault locked and asks for the vault passphrase, with an Unlock vault button.",
+      "On an Android phone, Lock now is tapped in Account and the screen changes to Vault locked. The passphrase is typed in, the vault unlocks, and the list of passwords comes back.",
     ),
     caption: "It locks itself. Only your passphrase opens it again.",
   },
@@ -87,22 +126,34 @@ export const tourPhones: readonly CaptionedScreenshot[] = [
 /** The three screens of sharing one password, in the order they happen. */
 export const sharingShots: readonly CaptionedScreenshot[] = [
   {
-    shot: shot("ios", "invite", "The Invite people screen on an iPhone, with maya@example.com typed into the email field."),
+    shot: withClip(
+      shot("ios", "invite", "The Invite people screen on an iPhone, with maya@example.com typed into the email field."),
+      "invite",
+      "On an iPhone, Invite is tapped on the Streaming entry, and maya@example.com is typed into the Invite people screen.",
+    ),
     caption: "You enter their email.",
   },
   {
-    shot: shot(
-      "ios",
+    shot: withClip(
+      shot(
+        "ios",
+        "invite-check-key",
+        "The Check their keys screen on an iPhone. It asks for the fingerprint of maya@example.com before the invite can go ahead.",
+      ),
       "invite-check-key",
-      "The Check their keys screen on an iPhone. It asks for the fingerprint of maya@example.com before the invite can go ahead.",
+      "The Check their keys screen on an iPhone. Maya's fingerprint is typed in group by group, the app confirms all six groups match, and only then is the invite sent: a message reads Invited maya@example.com.",
     ),
     caption: "You type the code they read out to you.",
   },
   {
-    shot: shot(
-      "ios",
+    shot: withClip(
+      shot(
+        "ios",
+        "shared",
+        "The Shared screen on an iPhone. An invitation to Analytics dashboard from maya@example.com has Decline and Accept buttons.",
+      ),
       "shared",
-      "The Shared screen on an iPhone. An invitation to Analytics dashboard from maya@example.com has Decline and Accept buttons.",
+      "On an iPhone, the Shared tab shows an invitation to Analytics dashboard from maya@example.com. Accept is tapped, a message says it was added to the vault, and it moves into the list shared with you.",
     ),
     caption: "They accept, and it appears in their vault.",
   },
