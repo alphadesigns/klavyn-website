@@ -255,10 +255,10 @@ pre {
 }
 
 /* On the narrowest phones the header's three controls don't fit beside the
-   logo, so the repository button drops to its icon. The label stays in the
+   logo, so the download button drops to its icon. The label stays in the
    accessibility tree as the link's name. */
 @media (max-width: 22.5rem) {
-  .site-header__repo-label {
+  .site-header__download-label {
     position: absolute;
     width: 1px;
     height: 1px;

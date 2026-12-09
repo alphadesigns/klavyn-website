@@ -34,7 +34,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>
-            Your passwords. Your server.
+            Passwords only you can read.
           </div>
           <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, color: "#a6dcca" }}>
             Nobody else’s keys.
@@ -43,9 +43,9 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", gap: 32, fontSize: 26, color: "#b3c4bd" }}>
           <span>End-to-end encrypted</span>
           <span>·</span>
-          <span>Self-hosted</span>
+          <span>Share one password at a time</span>
           <span>·</span>
-          <span>Free & open source</span>
+          <span>Free during pre-release</span>
         </div>
       </div>
     ),

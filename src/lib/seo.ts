@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { availablePlatforms, releasesUrl } from "@/content/download";
+import { availablePlatforms, downloadPageUrl } from "@/content/download";
 import type { FaqItem } from "@/content/faq";
 import { absoluteUrl, site } from "@/lib/site";
 
@@ -48,8 +48,7 @@ export function softwareApplicationJsonLd() {
     // told about a build nobody can download.
     operatingSystem: availablePlatforms().map((p) => p.name).join(", "),
     softwareVersion: site.version,
-    license: `https://opensource.org/licenses/${site.license}`,
-    downloadUrl: releasesUrl,
+    downloadUrl: downloadPageUrl,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
 }

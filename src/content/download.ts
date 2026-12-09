@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
  * `status`) and nothing on the site can claim a platform that has no build.
  *
  * Facts come from the Klavyn release notes (.github/release-notes.md) and
- * the assets attached to the latest GitHub release.
+ * the installers published on download.klavyn.com.
  */
 export type PlatformStatus = "available" | "testflight" | "next-release" | "not-distributed";
 
@@ -26,16 +26,26 @@ export type Platform = {
   /** Display name, also used in structured data's operatingSystem. */
   name: string;
   status: PlatformStatus;
-  /** The file to look for on the release page. */
+  /** What the download is, in a few words. */
   file: string;
   /** What to do the first time, in order. Unsigned builds need these. */
   firstLaunch: readonly string[];
   /**
-   * Where to get it, when that is not the releases page. Required for a
-   * platform on TestFlight, which has no file there at all.
+   * Where to get it, when that is not the download page: the installer
+   * itself, or for a TestFlight beta, which has no file there at all, its
+   * invitation.
    */
   link?: string;
 };
+
+/**
+ * The newest build of one installer. The download host keeps a fixed name
+ * under latest/ for each, replaced by every release, so this link never goes
+ * stale the way a versioned file name would.
+ */
+function latestInstaller(fileName: string): string {
+  return `${site.downloadUrl}/latest/${fileName}`;
+}
 
 export const platforms: readonly Platform[] = [
   {
@@ -43,6 +53,7 @@ export const platforms: readonly Platform[] = [
     name: "macOS",
     status: "available",
     file: "Universal .dmg (Apple silicon and Intel)",
+    link: latestInstaller("klavyn_universal.dmg"),
     firstLaunch: [
       "Open the .dmg and drag Klavyn to Applications.",
       "The first launch is refused because the app isn’t signed yet. Open System Settings → Privacy & Security and choose Open Anyway.",
@@ -53,22 +64,23 @@ export const platforms: readonly Platform[] = [
     name: "Android",
     status: "available",
     file: "arm64 .apk",
+    link: latestInstaller("klavyn_arm64.apk"),
     firstLaunch: [
       "Download the .apk on your phone and open it.",
-      "Allow installs from this source when Android asks. The build is signed with a test key, so it won’t update itself.",
+      "Allow installs from this source when Android asks. It isn’t in the Play Store, so it won’t update itself: come back here for each new version.",
     ],
   },
   {
     id: "windows",
     name: "Windows",
-    status: "next-release",
+    status: "not-distributed",
     file: "Installer",
     firstLaunch: ["SmartScreen will warn about an unsigned installer: choose More info, then Run anyway."],
   },
   {
     id: "linux",
     name: "Linux",
-    status: "next-release",
+    status: "not-distributed",
     file: ".deb and .AppImage",
     firstLaunch: ["Install the .deb with apt, or make the .AppImage executable and run it."],
   },
@@ -94,18 +106,18 @@ export const STATUS_LABELS: Record<PlatformStatus, string> = {
 };
 
 /**
- * The release list, not /releases/latest: every build is still a GitHub
- * pre-release, and /latest skips pre-releases, so it would 404.
+ * The download page: every current installer, with the release notes that
+ * say what changed and how to get past each platform's warning.
  */
-export const releasesUrl = `${site.repoUrl}/releases`;
+export const downloadPageUrl = `${site.downloadUrl}/`;
 
 /**
  * Where a platform's status pill leads, or `null` when there is nothing to
- * fetch yet. An installer is on the releases page unless the platform says
+ * fetch yet. An installer is on the download page unless the platform says
  * otherwise; a TestFlight beta is only ever at its own invitation.
  */
 export function platformLink(platform: Pick<Platform, "status" | "link">): string | null {
-  if (platform.status === "available") return platform.link ?? releasesUrl;
+  if (platform.status === "available") return platform.link ?? downloadPageUrl;
   if (platform.status === "testflight") return platform.link ?? null;
   return null;
 }

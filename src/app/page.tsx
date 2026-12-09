@@ -1,17 +1,14 @@
 import { Sentences } from "@/components/Sentences";
 import Link from "next/link";
 import { AppFigure, AppShot } from "@/components/AppShot";
-import { CodeBlock } from "@/components/CodeBlock";
 import {
   ArrowRightIcon,
   CheckIcon,
   ClipboardIcon,
-  CodeIcon,
   DevicesIcon,
   DownloadIcon,
   EyeIcon,
   FingerprintIcon,
-  GithubIcon,
   KeyIcon,
   LaptopIcon,
   LockIcon,
@@ -24,10 +21,9 @@ import {
 import { JsonLd } from "@/components/JsonLd";
 import { PlatformStatus } from "@/components/PlatformStatus";
 import { SecretStory } from "@/components/SecretStory";
-import { availablePlatforms, listNames, platforms, releasesUrl } from "@/content/download";
+import { availablePlatforms, downloadPageUrl, listNames, platforms } from "@/content/download";
 import { faq } from "@/content/faq";
 import { heroShots, sharingShots, tourDesktop, tourPhones } from "@/content/screenshots";
-import { selfHostCommands } from "@/content/self-host";
 import { ALL_PLATFORMS } from "@/lib/analytics";
 import { faqJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -43,7 +39,7 @@ const BUILT_ON = [
   { value: "Argon2id", label: "turns your passphrase into a key" },
   { value: "AES-256-GCM", label: "a separate key for every secret" },
   { value: "X25519", label: "sharing between people" },
-  { value: "Rust", label: "core, server and app" },
+  { value: "Rust", label: "core, server and apps" },
 ] as const;
 
 export default function HomePage() {
@@ -58,9 +54,8 @@ export default function HomePage() {
       <Features />
       <Sharing />
       <Download />
-      <Compare />
       <Tradeoffs />
-      <SelfHost />
+      <BuiltOn />
       <Faq />
       <ClosingCta />
       <JsonLd data={faqJsonLd(faq)} />
@@ -76,7 +71,7 @@ function Hero() {
           <h1 id="hero-title" className="hero__title reveal reveal--2">
             Passwords <em>only you</em> can read.
           </h1>
-          <Sentences className="hero__lede reveal reveal--3" text={`${site.name} is a password manager for you, your family or your team. Every password is locked on your device before it is saved, and it is kept on a server you or someone you trust runs, not in a company’s cloud. Even that server can’t read it.`} />
+          <Sentences className="hero__lede reveal reveal--3" text={`${site.name} is a password manager for you, your family or your team. Every password is locked on your device before it is saved, so the server that keeps it, ours, can’t read it. Nor can anyone who breaks into it.`} />
           <div className="btn-row reveal reveal--3">
             <Link href="/#download" className="btn btn--primary">
               <DownloadIcon />
@@ -87,7 +82,7 @@ function Hero() {
             </Link>
           </div>
           <ul className="hero__meta" aria-label="At a glance">
-            <li><CheckIcon /> Free, with no subscription</li>
+            <li><CheckIcon /> Free during pre-release</li>
             <li><CheckIcon /> {listNames(availablePlatforms().map((p) => p.name))} today</li>
             <li><CheckIcon /> Pre-release: try it with made-up passwords</li>
           </ul>
@@ -161,8 +156,8 @@ function Promises() {
   const promises = [
     { value: "Locked on your device", label: "before anything is saved" },
     { value: "Share one password", label: "never your whole vault" },
-    { value: "Free to use", label: "no subscription, no fee per person" },
-    { value: "Open source", label: "anyone can check the code" },
+    { value: "Know who you share with", label: "confirm a short code, once" },
+    { value: "Free during pre-release", label: "no subscription, no fee per person" },
   ];
   return (
     <section className="proof" aria-label="In short">
@@ -181,29 +176,28 @@ function Promises() {
 }
 
 /**
- * Answers "is this for me?" before anything technical. Only one person has
- * to run a server, so each kind of visitor gets the one next step that is
- * theirs, easiest first.
+ * Answers "is this for me?" before anything technical: each kind of visitor
+ * gets the one next step that is theirs, easiest first.
  */
 function WhoItsFor() {
   const paths = [
     {
       title: "Try it on your own",
-      body: "The app suggests a test server, so you can create an account and look around straight away. Use made-up passwords there, not real ones.",
+      body: "Install the app and create an account, and you can look around straight away. It’s a test service for now, so use made-up passwords, not real ones.",
       href: "/#download",
       link: "Download the app",
     },
     {
-      title: "Join someone’s server",
-      body: "If a family member or colleague runs a server, install the app, enter the address they give you and choose a passphrase. What they share with you appears in your vault.",
+      title: "Share with family or a team",
+      body: "Everyone creates their own account. Share the passwords you have in common one at a time, and take any of them back whenever you like.",
       href: "/#sharing",
       link: "See how sharing works",
     },
     {
-      title: "Set one up for others",
-      body: "You’ll need a small rented server, a domain name and Docker. The guide covers each step, including backups and updates.",
-      href: "/self-host",
-      link: "Read the setup guide",
+      title: "Check how it works first",
+      body: "Every method is named, along with what we can and can’t see. Read it before you trust us with anything.",
+      href: "/security",
+      link: "Read the security model",
     },
   ];
   return (
@@ -214,7 +208,7 @@ function WhoItsFor() {
           <h2 id="who-title" className="section-title">
             You don’t need to be technical to use it
           </h2>
-          <Sentences className="section-lede" text={`${site.name} needs one server, set up once by one person. Everyone else installs the app and signs in.`} />
+          <Sentences className="section-lede" text={`There’s nothing to set up. Install ${site.name}, choose a passphrase and sign in.`} />
         </div>
         <ul className="paths">
           {paths.map((path) => (
@@ -252,7 +246,7 @@ function ServerSees() {
           <h2 id="sees-title" className="section-title">
             The server holds your vault but can’t open it
           </h2>
-          <Sentences className="section-lede" text={`Most password managers ask you to trust the company’s servers. ${site.name} is built so you don’t have to trust anyone’s, including your own. Here’s exactly what lives where.`} />
+          <Sentences className="section-lede" text={`Most password managers ask you to trust the company’s servers. ${site.name} is built so you don’t have to trust anyone’s, including ours. Here’s exactly what lives where.`} />
         </div>
         <div className="sees">
           <div className="sees__card sees__card--device">
@@ -309,7 +303,7 @@ function Features() {
     {
       icon: DevicesIcon,
       title: "Looks at home on your device",
-      body: "One app, drawn in each system’s own style: macOS, Windows 11, GNOME, iOS and Android, in light and dark. A real app, not a browser tab.",
+      body: "A Mac app, and native iPhone and Android apps, each drawn in its system’s own style, in light and dark. Real apps, not a browser tab.",
     },
     {
       icon: KeyIcon,
@@ -332,9 +326,9 @@ function Features() {
       body: "Before it sends anything, the app checks that it and the server understand each other. If something doesn’t match, it stops, and never risks misreading your data.",
     },
     {
-      icon: CodeIcon,
-      title: "Nothing hidden in the code",
-      body: "All of the code is public. The same core runs in the app and on the server, it is covered by tests, and it is small enough for one person to read.",
+      icon: LockIcon,
+      title: "Locks itself when you walk away",
+      body: "The vault locks after a while without use, and on a phone soon after you leave the app. Open it again with your passphrase, or on a phone with your face or fingerprint.",
     },
   ];
   return (
@@ -346,7 +340,7 @@ function Features() {
             Everything you’d expect, built in
           </h2>
           <p className="section-lede">
-            Without a company in the middle that holds a copy of your vault.
+            And none of it needs our server to see your passwords.
           </p>
         </div>
         <div className="features">
@@ -376,7 +370,7 @@ function Sharing() {
         </div>
         <ol className="steps">
           <li className="step">
-            <h3>They join the same server</h3>
+            <h3>They create an account</h3>
             <Sentences text="The other person installs the app and creates an account. Their app shows a short code, called a key fingerprint." />
           </li>
           <li className="step">
@@ -403,7 +397,7 @@ function Sharing() {
 /**
  * Every platform, with what a visitor can actually get today. Statuses come
  * from src/content/download.ts, so this section never offers a build that
- * isn't on the releases page or, for iOS, on TestFlight.
+ * isn't on the download page or, for iOS, on TestFlight.
  */
 function Download() {
   return (
@@ -414,7 +408,7 @@ function Download() {
           <h2 id="download-title" className="section-title">
             Try it in a few minutes
           </h2>
-          <Sentences className="section-lede" text="Install the app and create an account on the test server it suggests, or enter the address of your own. Every version is free, and every version is pre-release: use made-up passwords until the stable release." />
+          <Sentences className="section-lede" text="Install the app and create an account. It’s free during pre-release, and every version is pre-release: use made-up passwords until the stable release." />
         </div>
         <ul className="platforms">
           {platforms.map((platform) => (
@@ -433,44 +427,21 @@ function Download() {
           ))}
         </ul>
         <div className="download-foot">
-          <a href={releasesUrl} className="btn btn--primary" data-download-platform={ALL_PLATFORMS}>
+          <a href={downloadPageUrl} className="btn btn--primary" data-download-platform={ALL_PLATFORMS}>
             <DownloadIcon />
-            Go to the releases page
+            Go to the download page
           </a>
-          <Sentences text="The installers aren’t signed yet, so your computer or phone warns you once; the steps above get you past it. The app and the server must come from the same release." />
+          <Sentences text="The installers aren’t signed yet, so your computer or phone warns you once; the steps above get you past it. The download page also has the notes for each release." />
         </div>
       </div>
     </section>
   );
 }
 
-function SelfHost() {
+/** The names a technical reader looks for, kept apart from the everyday copy. */
+function BuiltOn() {
   return (
-    <section className="section" aria-labelledby="selfhost-title">
-      <div className="container split">
-        <div>
-          <span className="eyebrow">For whoever runs the server</span>
-          <h2 id="selfhost-title" className="section-title">
-            Your own server, one command away
-          </h2>
-          <Sentences className="section-lede" text="This part is for the person doing the setup. One Docker Compose file brings up the server behind Caddy with automatic HTTPS on a small VPS. Only ports 80 and 443 face the internet." />
-          <ul className="checklist">
-            <li><CheckIcon /> Automatic TLS certificates</li>
-            <li><CheckIcon /> Registration by token, open or closed</li>
-            <li><CheckIcon /> Login rate limiting built in</li>
-            <li><CheckIcon /> SQLite storage with a backup script</li>
-          </ul>
-          <div className="btn-row">
-            <Link href="/self-host" className="btn btn--primary">
-              Read the setup guide
-              <ArrowRightIcon />
-            </Link>
-          </div>
-        </div>
-        <CodeBlock title="Deploy" copyText={selfHostCommands.copy}>
-          {selfHostCommands.render}
-        </CodeBlock>
-      </div>
+    <section className="section" aria-labelledby="built-on-title">
       <div className="container">
         <div className="built-on">
           <h3 id="built-on-title">What it’s built on</h3>
@@ -487,62 +458,6 @@ function SelfHost() {
             <ArrowRightIcon width={16} height={16} />
           </Link>
         </div>
-      </div>
-    </section>
-  );
-}
-
-/** Column headings for the comparison; also the labels each answer carries on a phone. */
-const COMPARE_COLUMNS = { hosted: "A typical online password manager", ours: site.name } as const;
-
-/**
- * The questions someone weighing a well-known manager would ask, each
- * answered both ways. The last row is the one this product loses, on
- * purpose: it leads into the trade-offs section that follows.
- */
-function Compare() {
-  const rows = [
-    ["Where are your passwords kept?", "On the company’s servers, with everyone else’s", "On a server you or someone you trust runs"],
-    ["What if the company is hacked?", "Your locked vault may be taken with the rest", "There is no company holding it"],
-    ["What does it cost for ten people?", "A fee per person, every month", "Nothing. You pay only for the server"],
-    ["Who can check how it works?", "Depends on the company", "Anyone. The code is public"],
-    ["What if the product is shut down?", "You move everything out in a hurry", "You keep running what you have"],
-    ["Who looks after it?", "The company does", "You, or whoever runs your server"],
-  ];
-  return (
-    <section className="section section--tint" aria-labelledby="compare-title">
-      <div className="container">
-        <div className="section-head">
-          <span className="eyebrow">How it compares</span>
-          <h2 id="compare-title" className="section-title">
-            Why not use one of the big names?
-          </h2>
-          <Sentences className="section-lede" text={`They work well, and they keep millions of people’s vaults in one place, which makes that place worth breaking into. ${site.name} keeps yours on a server only your people use.`} />
-        </div>
-        <div className="compare-wrap">
-          {/* Explicit roles: on a phone the rows are restyled as stacked
-              blocks, and a table laid out with display:block otherwise stops
-              being announced as one. */}
-          <table className="compare" role="table">
-            <thead role="rowgroup">
-              <tr role="row">
-                <td role="cell" />
-                <th scope="col" role="columnheader">{COMPARE_COLUMNS.hosted}</th>
-                <th scope="col" role="columnheader">{COMPARE_COLUMNS.ours}</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {rows.map(([question, hosted, ours]) => (
-                <tr key={question} role="row">
-                  <th scope="row" role="rowheader">{question}</th>
-                  <td role="cell" data-label={COMPARE_COLUMNS.hosted}>{hosted}</td>
-                  <td role="cell" data-label={COMPARE_COLUMNS.ours}>{ours}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <Sentences className="compare-note" text="That last row is the catch, and it’s a real one. Here’s what it means." />
       </div>
     </section>
   );
@@ -565,8 +480,8 @@ function Tradeoffs() {
             <Sentences text="No reset link, no support ticket, no backdoor. If anyone could recover it for you, an attacker could too." />
           </article>
           <article className="tradeoff">
-            <h3>Someone has to run the server</h3>
-            <Sentences text="You, or someone you trust. Updates and backups are theirs to schedule. The guide covers both, and the server is one small program." />
+            <h3>We can see what you call things</h3>
+            <Sentences text="Each password’s name, your project names and who you share with are visible to us, so lists and invites can show them. What’s inside never is. Name things accordingly." />
           </article>
           <article className="tradeoff">
             <h3>It’s still pre-release</h3>
@@ -607,16 +522,15 @@ function ClosingCta() {
     <section className="section" aria-labelledby="cta-title">
       <div className="container">
         <div className="cta">
-          <h2 id="cta-title">Own your passwords again</h2>
-          <Sentences text="Free, open source and yours to run. Try it today with made-up passwords, or follow the project on GitHub until the stable release." />
+          <h2 id="cta-title">Keep your passwords yours</h2>
+          <Sentences text="Free during pre-release. Try it today with made-up passwords, and tell us what breaks." />
           <div className="btn-row">
             <Link href="/#download" className="btn btn--primary">
               <DownloadIcon />
               Download the app
             </Link>
-            <a href={site.repoUrl} className="btn btn--secondary">
-              <GithubIcon />
-              Star on GitHub
+            <a href={`mailto:${site.contactEmail}`} className="btn btn--secondary">
+              Send us feedback
             </a>
           </div>
         </div>

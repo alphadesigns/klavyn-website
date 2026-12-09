@@ -1,7 +1,7 @@
 /**
  * Site-wide facts. Everything the pages, metadata and structured data say
- * about the product comes from here, so a change (a new domain, a renamed
- * repository) is made once.
+ * about the product comes from here, so a change (a new domain, a new
+ * download address) is made once.
  */
 
 import { logo } from "@/lib/logo";
@@ -37,26 +37,30 @@ export function normaliseSiteUrl(raw: string | undefined): string {
 export const site = {
   name: "Klavyn",
   /** Under 60 characters so search results show it whole. */
-  title: "Klavyn · Self-hosted, end-to-end encrypted passwords",
+  title: "Klavyn · End-to-end encrypted passwords",
   /** Under 160 characters for the same reason. */
   description:
-    "A password manager for you, your family or your team. Passwords are locked on your device, so even the server can’t read them. Free and open source.",
+    "A password manager for you, your family or your team. Passwords are locked on your device, so even our server can’t read them. Free during pre-release.",
   url: normaliseSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
-  repoUrl: "https://github.com/alphadesigns/klavyn",
-  license: "MIT",
-  version: "0.1.3",
+  /** The service every build of the app signs in to, and the only one. */
+  serviceHost: "vault.klavyn.com",
+  /** Where the installers and their release notes are published. */
+  downloadUrl: "https://download.klavyn.com",
+  /** Where questions, bug reports and security reports go. */
+  contactEmail: "hello@alphadesigns.dev",
+  /** Who runs the service and owns the software, as the terms name them. */
+  owner: "Gatherright Technologies Limited, trading as Alphadesigns",
+  version: "0.10.0",
   /** Brand evergreen, from the logo. */
   themeColor: logo.colors.evergreen,
   locale: "en_US",
   keywords: [
-    "self-hosted password manager",
     "end-to-end encrypted password manager",
-    "open source password manager",
+    "password manager for families",
     "password manager for teams",
     "password sharing",
     "Argon2id",
     "X25519",
-    "Tauri password manager",
   ],
 } as const;
 
@@ -64,7 +68,6 @@ export const nav = [
   { href: "/#features", label: "Features" },
   { href: "/#download", label: "Download" },
   { href: "/security", label: "Security" },
-  { href: "/self-host", label: "Self-host" },
   { href: "/#faq", label: "FAQ" },
 ] as const;
 
@@ -72,7 +75,6 @@ export const nav = [
 export const routes = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/security", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/self-host", changeFrequency: "monthly", priority: 0.8 },
   // Linked from the Google consent screen as well as the footer, so they are
   // in the sitemap even though they are not pages anyone browses to.
   { path: "/privacy", changeFrequency: "monthly", priority: 0.3 },

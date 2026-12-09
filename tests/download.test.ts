@@ -5,7 +5,7 @@ import {
   availablePlatforms,
   listNames,
   platforms,
-  releasesUrl,
+  downloadPageUrl,
   type Platform,
 } from "@/content/download";
 import { faq, platformsAnswer } from "@/content/faq";
@@ -49,7 +49,7 @@ describe("platforms", () => {
   });
 
   it("matches the assets attached to the current release", () => {
-    // 0.1.3 ships a .dmg and an .apk. Update this with the data when a
+    // Releases ship a .dmg and an .apk. Update this with the data when a
     // release adds a platform, so the site and the release can't drift apart.
     expect(availablePlatforms().map((p) => p.name)).toEqual(["macOS", "Android"]);
   });
@@ -68,9 +68,16 @@ describe("platforms", () => {
     }
   });
 
-  it("links to the release list, which includes pre-releases", () => {
-    expect(releasesUrl).toBe(`${site.repoUrl}/releases`);
-    expect(releasesUrl).not.toMatch(/\/latest$/);
+  it("links each installer to its newest build on the download host", () => {
+    expect(downloadPageUrl).toBe(`${site.downloadUrl}/`);
+    for (const p of availablePlatforms()) {
+      expect(p.link, p.name).toMatch(new RegExp(`^${site.downloadUrl}/latest/klavyn_[a-z0-9]+\\.(dmg|apk)$`));
+    }
+  });
+
+  it("never sends a visitor to the private repository", () => {
+    const links = platforms.map((p) => p.link ?? "");
+    for (const link of [...links, downloadPageUrl]) expect(link).not.toMatch(/github\.com/);
   });
 });
 
@@ -82,7 +89,7 @@ describe("structured data", () => {
     for (const p of platforms.filter((p) => p.status !== "available")) {
       expect(listed, p.name).not.toContain(p.name);
     }
-    expect(data.downloadUrl).toBe(releasesUrl);
+    expect(data.downloadUrl).toBe(downloadPageUrl);
   });
 });
 
@@ -94,7 +101,7 @@ describe("platformsAnswer", () => {
       platform("iOS", "testflight"),
       platform("visionOS", "not-distributed"),
     ]);
-    expect(answer).toContain("Installers for macOS are on the releases page today.");
+    expect(answer).toContain("Installers for macOS are on the download page today.");
     expect(answer).toContain("Windows builds come with the next release.");
     expect(answer).toContain("iOS is in beta on TestFlight");
     expect(answer).toContain("visionOS isn’t distributed yet");
@@ -110,7 +117,7 @@ describe("platformsAnswer", () => {
   });
 
   it("says so plainly when nothing is installable", () => {
-    expect(platformsAnswer([platform("Windows", "next-release")])).toMatch(/^There’s no installer yet/);
+    expect(platformsAnswer([platform("Windows", "next-release")])).toMatch(/^There’s no installer to download yet/);
   });
 
   it("is what the FAQ shows", () => {
@@ -135,7 +142,7 @@ describe("plain language", () => {
 
   it("opens with whether a non-technical person can use it", () => {
     expect(faq[0].question).toBe("Do I need to be technical to use it?");
-    expect(faq[0].answer).toMatch(/^Not to use it\./);
+    expect(faq[0].answer).toMatch(/^No\./);
   });
 
   it("asks each question once", () => {
@@ -151,5 +158,13 @@ describe("copy rules", () => {
     const text = JSON.stringify({ faq, site });
     expect(text).not.toMatch(/master password/i);
     expect(text).not.toMatch(/zero-knowledge/i);
+  });
+
+  // The software is proprietary and the app signs in only to the hosted
+  // service, so these would now be false.
+  it("never offers what the product no longer is", () => {
+    const text = JSON.stringify({ faq, site });
+    expect(text).not.toMatch(/open source|self-host|MIT license|your own server/i);
+    expect(text).not.toMatch(/github\.com/);
   });
 });
